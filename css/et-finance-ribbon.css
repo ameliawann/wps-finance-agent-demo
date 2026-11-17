@@ -1,0 +1,53 @@
+/* 财税助手沿用 WPS AI Ribbon 的命令、分组、标签与分隔线资产。 */
+.rb-finance-pane[hidden] { display: none !important; }
+.rb-finance-pane { overflow-x: auto; }
+.rb-finance-pane .rb-body { justify-content: flex-start; width: max-content; min-width: 100%; }
+.rb-finance-pane .rb-group { flex: 0 0 auto; }
+.rb-finance-pane .rb-group-content { min-height: 60px; align-items: flex-end; gap: 8px; }
+.rb-finance-pane .rb-large { height: 56px; justify-content: space-between; }
+.rb-finance-entry { flex-shrink: 0; }
+.rb-finance-entry .rb-group-content { min-height: 60px; align-items: flex-end; }
+.rb-finance-entry .rb-large { height: 56px; justify-content: space-between; }
+.rb-finance-avatar { display: flex; align-items: center; justify-content: center; }
+.rb-finance-pane button:focus-visible,
+.rb-finance-entry button:focus-visible,
+[data-tab-id="finance"]:focus-visible { outline: 1px solid var(--kd-color-line-public); outline-offset: 2px; }
+
+/* 专属助理区域的视觉值来自提供的 HTML：BP / RP / jP。 */
+.rb-finance-identity {
+  --finance-bubble-bg: rgba(238, 242, 255, .7);
+  --finance-bubble-border: rgba(224, 231, 255, .8);
+  --finance-bubble-text: rgb(67, 56, 202);
+  --finance-bubble-hover: rgb(238, 242, 255);
+  --finance-bubble-border-hover: rgb(199, 210, 254);
+  --finance-voice-icon: rgb(129, 140, 248);
+  --finance-bubble-shadow: 0 1px 0 rgba(99, 102, 241, .06);
+  gap: 4px;
+  padding: 0 10px;
+}
+.rb-finance-identity .rb-group-content { min-height: 64px; align-items: center; gap: 10px; }
+.rb-finance-identity .rb-group-label { font-size: 11px; line-height: 12px; color: var(--kd-color-text-tertiary); font-weight: 600; }
+.rb-finance-person { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; width: 84px; height: 64px; padding: 4px 6px; gap: 4px; border: 0; background: transparent; border-radius: 12px; }
+.rb-finance-person:hover { background: var(--kd-color-fill-light); }
+.rb-finance-person .rb-finance-avatar { width: 40px; height: 40px; }
+.rb-finance-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.rb-finance-person-label { display: inline-flex; align-items: center; gap: 2px; max-width: 72px; white-space: nowrap; font-size: 10px; font-weight: 600; line-height: 10px; }
+.rb-finance-chevron { display: inline-flex; width: 10px; height: 10px; opacity: .5; }
+.rb-finance-chevron svg { width: 10px; height: 10px; }
+.rb-finance-prompts { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex-shrink: 0; }
+.rb-finance-prompt-row { display: flex; align-items: center; gap: 6px; }
+.rb-finance-bubble, .rb-finance-voice-bubble { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 28px; width: max-content; border: 1px solid var(--finance-bubble-border); background: var(--finance-bubble-bg); border-radius: 16px; box-shadow: var(--finance-bubble-shadow); color: var(--finance-bubble-text); font-family: inherit; font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap; transition: background .15s, border-color .15s; }
+.rb-finance-bubble { padding: 0 10px; }
+.rb-finance-bubble:hover { background: var(--finance-bubble-hover); border-color: var(--finance-bubble-border-hover); }
+.rb-finance-voice-bubble { overflow: hidden; }
+.rb-finance-voice-bubble > button { display: inline-flex; align-items: center; justify-content: center; height: 100%; padding: 0 10px; border: 0; background: transparent; font: inherit; color: inherit; }
+.rb-finance-voice-bubble > button:hover { background: var(--finance-bubble-hover); }
+.rb-finance-voice-bubble > .rb-finance-mic { --kd-color-icon-primary: var(--finance-voice-icon); width: 28px; padding: 0; border-left: 1px solid var(--finance-bubble-border); color: var(--finance-voice-icon); }
+.rb-finance-mic svg { width: 14px; height: 14px; }
+.rb-finance-entry .rb-finance-avatar { width: 32px; height: 32px; }
+.rb-sr-group .rb-finance-avatar { width: 20px; height: 20px; }
+.rb-finance-profile[hidden] { display: none !important; }
+.rb-finance-profile { position: fixed; z-index: 100; width: 248px; padding: 16px; border: 1px solid var(--kd-color-line-regular); border-radius: var(--kd-border-radius-large); background: var(--kd-color-fill-base); box-shadow: var(--kd-box-shadow-large); }
+.rb-finance-profile .rb-finance-avatar { width: 48px; height: 48px; margin-bottom: 8px; }
+.rb-finance-profile-title { font-weight: 600; margin-bottom: 4px; }
+.rb-finance-profile p { font-size: var(--kd-font-size-sub-base); color: var(--kd-color-text-secondary); margin-bottom: 12px; }

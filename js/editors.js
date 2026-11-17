@@ -2196,6 +2196,7 @@
     if (tab.type === 'et' && window.EtExperts) EtExperts.init(root, tab);
     // ribbon 交互 + 宽度自适应 ladder（ribbon-ladder.js，移植自 wps-ribbon 原版）
     if (window.RibbonLadder) window.RibbonLadder.init(root, tab.type);
+    if (window.EtFinanceRibbon) window.EtFinanceRibbon.init(root, tab);
     // 文内 LUI（lui.js）：四组件激活；pendingAi/决策条状态在这里随重渲染恢复
     if (window.LUI) window.LUI.init(root, tab);
   };

@@ -61,6 +61,7 @@
   function showPane(root, id) {
     var list = root.querySelector('.rb-ribbon .kd-tabs-pane-list');
     if (!list) return;
+    if (root.__rbDoc) root.__rbDoc.financeRibbonActive = id === 'finance';
     list.querySelectorAll('.kd-tabs-pane[data-pane]').forEach(function (pane) {
       var on = pane.getAttribute('data-pane') === id;
       pane.classList.toggle('kd-tabs-pane-active', on);
@@ -89,8 +90,8 @@
     });
     setTabSelected(aiTab(root), false);
     var id = tab.getAttribute('data-tab-id') || 'home';
-    // 仅 home / wps-ai 有独立面板；其它功能区 Tab 暂仍显示 home 面板（同原版）
-    showPane(root, id === 'wps-ai' ? 'wps-ai' : 'home');
+    // 财税助手与 WPS AI 使用独立面板，其余 Tab 沿用开始面板。
+    showPane(root, id === 'finance' || id === 'wps-ai' ? id : 'home');
   }
 
   function selectAiTab(root) {
@@ -434,6 +435,7 @@
     }
     show(overflow, true);
     for (var i = tabs.length - 1; i >= 1 && tabsOverflow(nav); i--) {
+      if (tabs[i].getAttribute('data-tab-id') === 'finance' && tabs[i].getAttribute('aria-selected') === 'true') continue;
       tabs[i].setAttribute('hidden', '');
     }
     rebuildTabsMenu(nav);
@@ -641,6 +643,14 @@
   /* ════════════ 入口：每次编辑器渲染后调用 ════════════ */
 
   window.RibbonLadder = {
+    select: function (root, id) {
+      var nav = ribbonNav(root);
+      var tab = nav && nav.querySelector('[data-tab-id="' + id + '"]');
+      if (!tab) return;
+      selectRibbonTab(root, tab);
+      activateTab(root, tab);
+      schedule(root);
+    },
     init: function (root, type) {
       root.__rbType = type;
       if (!root.__rbBound) {
