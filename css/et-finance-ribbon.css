@@ -1,3 +1,47 @@
+/* @kd-registry: menu v2.0 */
+/* ══ Menu 下拉菜单 / 右键菜单 ══ */
+
+.kd-menu {
+  position: relative; padding: 8px;
+  background: var(--kd-color-fill-base);
+  border: 1px solid var(--kd-color-line-regular);
+  box-shadow: var(--kd-box-shadow-large);
+  border-radius: var(--kd-border-radius-large);
+  list-style: none;
+}
+.kd-menu-item {
+  position: relative; display: flex;
+  padding: 5px 8px; margin-bottom: 4px;
+  font-size: var(--kd-font-size-sub-base); font-weight: var(--kd-font-weight-regular);
+  line-height: var(--kd-line-height-base); color: var(--kd-color-text-primary);
+  white-space: nowrap; border-radius: var(--kd-border-radius-middle);
+  align-items: flex-start; user-select: none; cursor: pointer;
+}
+.kd-menu-item:last-child { margin-bottom: 0; }
+.kd-menu-item:hover  { background: var(--kd-color-state-hover); }
+.kd-menu-item:active { background: var(--kd-color-state-pressed); }
+.kd-menu-item-disabled { cursor: not-allowed; opacity: 0.3; }
+.kd-menu-item-icon {
+  position: relative; top: 4px; margin-right: 6px;
+  width: 16px; height: 16px; flex-shrink: 0;
+}
+
+/* Selectable mode */
+.kd-menu-selectable .kd-menu-item { padding-left: 24px; }
+.kd-menu-item-tick {
+  position: absolute; top: 50%; left: 4px;
+  transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 16px; height: 16px;
+}
+
+.kd-menu-divider { height: 1px; margin: 4px 0; background: var(--kd-color-line-regular); }
+.kd-menu-group-title {
+  padding: 8px 8px 2px;
+  font-size: var(--kd-font-size-sub-base); font-weight: var(--kd-font-weight-bold);
+  line-height: var(--kd-line-height-base); color: var(--kd-color-text-primary);
+}
+
 /* 财税助手沿用 WPS AI Ribbon 的命令、分组、标签与分隔线资产。 */
 .rb-finance-pane[hidden] { display: none !important; }
 .rb-finance-pane { overflow-x: auto; }
@@ -51,3 +95,14 @@
 .rb-finance-profile .rb-finance-avatar { width: 48px; height: 48px; margin-bottom: 8px; }
 .rb-finance-profile-title { font-weight: 600; margin-bottom: 4px; }
 .rb-finance-profile p { font-size: var(--kd-font-size-sub-base); color: var(--kd-color-text-secondary); margin-bottom: 12px; }
+
+/* 财务命令布局，复用现有 Ribbon 大按钮与灰字分组。 */
+.rb-finance-commands .rb-large { min-width: 56px; }
+.rb-finance-commands .rb-large-label { white-space: nowrap; }
+.rb-finance-commands .rb-large-menu .rb-large-label { display: inline-flex; align-items: center; gap: 2px; }
+.rb-finance-action-menu[hidden] { display: none !important; }
+.rb-finance-action-menu { position: fixed; z-index: 120; min-width: 168px; margin: 0; }
+.rb-finance-action-menu > li + li { margin-top: 4px; }
+.rb-finance-action-menu button { width: 100%; text-align: left; }
+.rb-finance-action-menu .kd-menu-item-icon svg { display: block; width: 16px; height: 16px; }
+.rb-finance-action-menu [role="menuitem"]:focus-visible { background: var(--kd-color-state-hover); outline: 1px solid var(--kd-color-line-public); outline-offset: -1px; }
