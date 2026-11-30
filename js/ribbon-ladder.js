@@ -90,7 +90,7 @@
     });
     setTabSelected(aiTab(root), false);
     var id = tab.getAttribute('data-tab-id') || 'home';
-    // 财税助手与 WPS AI 使用独立面板，其余 Tab 沿用开始面板。
+    // 财务与 WPS AI 使用独立面板，其余 Tab 沿用开始面板。
     showPane(root, id === 'finance' || id === 'wps-ai' ? id : 'home');
   }
 

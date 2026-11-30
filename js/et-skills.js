@@ -38,21 +38,49 @@
     menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
     menu.style.top = (fromRibbon ? rect.bottom + 4 : Math.max(8, rect.top - 8 - menu.getBoundingClientRect().height)) + 'px';
   }
-  function row(name, glyph, record) {
-    return '<div class="et-skills-row' + (record ? ' et-skills-record' : '') + '" role="none"><button type="button" class="et-skills-item" role="menuitem" data-skill-name="' + esc(name) + '" title="' + esc(name) + '"' + (record ? ' data-skill-record' : '') + '>' + icon(glyph) + '<span>' + esc(name) + '</span></button></div>';
+  function row(name, glyph, record, tool) {
+    var toolAttribute = tool ? ' data-finance-tool="' + esc(tool.id) + '"' : '';
+    return '<div class="et-skills-row' + (record ? ' et-skills-record' : '') + '" role="none"><button type="button" class="et-skills-item" role="menuitem" data-skill-name="' + esc(name) + '" title="' + esc(name) + '"' + (record ? ' data-skill-record' : '') + toolAttribute + '>' + icon(glyph) + '<span>' + esc(name) + '</span>' + (tool ? '<small class="finance-tool-kind">工具</small>' : '') + '</button></div>';
+  }
+  function showsFinanceTools() {
+    return EtFinanceEvolution.isEnabled() && EtFinanceRibbon.isEligible(current()) &&
+      (anchor === sidebarAnchor || !!anchor.closest('[data-pane="finance"]'));
+  }
+  function workflowPinLabel(task, pinned) {
+    return pinned ? '从 Ribbon 取消固定' + task.label : '将' + task.label + '固定到 Ribbon';
+  }
+  function workflowRow(task) {
+    var pinned = EtFinanceEvolution.isPinned(task.id);
+    var pinLabel = esc(workflowPinLabel(task, pinned));
+    var pinIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path class="et-skills-pin-head" d="M8 3h8v6l3 4v2H5v-2l3-4V3Z"/><path d="M12 15v6"/></svg>';
+    return '<div class="et-skills-row" role="none"><button type="button" class="et-skills-item" role="menuitem" data-finance-workflow-entry="' +
+      esc(task.id) + '">' + icon('doc') + '<span>' + esc(task.label) + '</span></button>' +
+      '<button type="button" class="et-skills-pin" role="menuitemcheckbox" data-finance-pin="' +
+      esc(task.id) + '" aria-checked="' + pinned + '" aria-label="' + pinLabel + '" title="' + pinLabel + '">' + pinIcon + '</button></div>';
   }
   function renderLists() {
     var query = menu.querySelector('.et-skills-search input').value.trim().toLowerCase();
     var mine = demoState === 'filled' ? own : [];
-    var filtered = mine.filter(function (name) { return name.toLowerCase().indexOf(query) >= 0; });
+    var evolved = showsFinanceTools();
+    var tools = evolved ? EtFinanceEvolution.tools() : [];
+    var workflows = evolved ? EtFinanceEvolution.workflows() : [];
     var recs = recommended.filter(function (r) { return r.name.toLowerCase().indexOf(query) >= 0; });
-    menu.querySelector('.et-skills-body').innerHTML = '<h3 class="et-skills-heading">我的技能（' + mine.length + '）</h3>' +
-      (filtered.length ? '<div role="menu" aria-label="我的技能列表">' + filtered.map(function (name) { return row(name, 'lightning', false); }).join('') + '</div>' :
-      '<div class="et-skills-empty"><span class="et-skills-empty-icon" aria-hidden="true">' + icon('folder_24', true) + '</span><div class="et-skills-empty-copy"><div class="et-skills-empty-title">' + (query && mine.length ? '未找到匹配的技能' : '还没有保存的技能') + '</div><div class="et-skills-empty-note">' + (query && mine.length ? '换个关键词试试' : '录制一次，下次复用') + '</div></div></div>') +
+    var items = workflows.filter(function (task) { return task.label.includes(query); }).map(workflowRow).concat(
+      mine.filter(function (name) { return name.toLowerCase().includes(query); }).map(function (name) { return row(name, 'lightning', false); }),
+      tools.filter(function (tool) { return tool.name.toLowerCase().includes(query); }).map(function (tool) { return row(tool.name, 'doc', false, tool); })
+    );
+    var total = workflows.length + mine.length + tools.length;
+    var title = evolved ? '我的' : '我的技能';
+    menu.querySelector('.et-skills-body').innerHTML = '<h3 class="et-skills-heading">' + title + '（' + total + '）</h3>' +
+      (items.length ? '<div role="menu" aria-label="' + title + '">' + items.join('') + '</div>' :
+      '<div class="et-skills-empty"><span class="et-skills-empty-icon" aria-hidden="true">' + icon('folder_24', true) + '</span><div class="et-skills-empty-copy"><div class="et-skills-empty-title">' + (query && total ? (evolved ? '没有匹配的工具或技能' : '没有匹配的技能') : evolved ? '还没有保存的工具或技能' : '还没有保存的技能') + '</div><div class="et-skills-empty-note">' + (query && total ? '换个关键词试试' : evolved ? '创建工具或录制技能后可在这里复用' : '录制一次，下次复用') + '</div></div></div>') +
       '<div class="et-skills-separator"></div><h3 class="et-skills-heading">推荐技能</h3><div role="menu" aria-label="推荐技能列表">' + recs.map(function (r) { return row(r.name, r.icon, r.record); }).join('') + (recs.length ? '' : '<div class="et-skills-empty-note et-skills-heading">未找到匹配的推荐技能</div>') + '</div>';
     position();
   }
   function putInDraft(text) {
+    var tab = current();
+    if (tab && anchor && anchor.closest('[data-pane="finance"]')) Agent.openEtFinanceExpert(tab.id);
     if (!Agent.isOpen()) Agent.toggle();
     var input = activeAside && activeAside.querySelector('.ag-input');
     if (!input || input.getAttribute('contenteditable') === 'false') return;
@@ -63,10 +91,11 @@
     var range = document.createRange(); range.selectNodeContents(input); range.collapse(false);
     var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
   }
-  function prepareRecord() {
+  function prepareRecord(trigger) {
     close(false);
     var tab = current();
     if (!tab) return;
+    if (trigger && trigger.closest('[data-pane="finance"]')) Agent.openEtFinanceExpert(tab.id);
     if (!Agent.isOpen()) Agent.toggle();
     Agent.prepareRecordSkill(tab.id, icon('record_macro'));
   }
@@ -83,10 +112,36 @@
       menu.querySelector('input').addEventListener('input', renderLists);
       menu.addEventListener('click', function (e) {
         e.stopPropagation();
+        var pin = e.target.closest('[data-finance-pin]');
+        if (pin) {
+          var task = EtFinanceEvolution.workflow(pin.dataset.financePin);
+          var pinned = EtFinanceEvolution.togglePin(task.id);
+          var label = workflowPinLabel(task, pinned);
+          pin.setAttribute('aria-checked', String(pinned));
+          pin.setAttribute('aria-label', label);
+          pin.title = label;
+          EtFinanceRibbon.refreshPins(anchor.closest('#view-editor') || document);
+          return;
+        }
+        var workflowEntry = e.target.closest('[data-finance-workflow-entry]');
+        if (workflowEntry) {
+          var tab = current();
+          var workflow = EtFinanceEvolution.workflow(workflowEntry.dataset.financeWorkflowEntry);
+          if (tab && workflow) {
+            close(false);
+            Agent.openEtFinanceExpert(tab.id, workflow.prompt);
+          }
+          return;
+        }
         if (e.target.closest('[data-skill-create]')) { putInDraft('将当前对话中的操作整理为可复用技能'); return; }
         var item = e.target.closest('[data-skill-name]');
         if (!item) return;
-        if (item.hasAttribute('data-skill-record')) { prepareRecord(); return; }
+        if (item.dataset.financeTool) {
+          var tool = EtFinanceEvolution.tools().find(function (candidate) { return candidate.id === item.dataset.financeTool; });
+          if (tool) putInDraft(tool.prompt);
+          return;
+        }
+        if (item.hasAttribute('data-skill-record')) { prepareRecord(anchor); return; }
         putInDraft('使用「' + item.getAttribute('data-skill-name') + '」技能，');
       });
       menu.addEventListener('keydown', function (e) {
@@ -94,7 +149,7 @@
         if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
         e.preventDefault();
-        var items = Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]'));
+        var items = Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"]'));
         if (!items.length) return;
         var index = items.indexOf(document.activeElement);
         index = index < 0 ? (e.key === 'ArrowDown' ? 0 : items.length - 1) : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
@@ -102,7 +157,12 @@
       });
     }
     menu.hidden = false; anchor.setAttribute('aria-expanded', 'true');
-    menu.querySelector('input').value = ''; renderLists(); position();
+    var search = menu.querySelector('input');
+    var searchLabel = showsFinanceTools() ? '搜索工具、技能或任务' : '搜索技能';
+    search.value = '';
+    search.placeholder = searchLabel;
+    search.setAttribute('aria-label', searchLabel);
+    renderLists(); position();
     // 菜单展开不转移焦点；用户点击搜索框或按方向键后再进入菜单。
   }
   function syncDemo(root) {
@@ -129,7 +189,7 @@
         if (menu && !menu.hidden && anchor === entry) close(false); else open(entry);
         if (e.detail > 0) entry.blur(); // 鼠标打开菜单不保留触发按钮焦点；键盘操作保留可访问焦点。
       }
-      else prepareRecord();
+      else prepareRecord(entry);
       return;
     }
     if (e.target.closest('[data-skills-demo]')) return;

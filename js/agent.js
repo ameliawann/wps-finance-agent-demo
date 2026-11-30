@@ -124,7 +124,7 @@
   function renderEtRecommendations(s) {
     var welcome = s.view && s.view.welcomeEl;
     if (s.type !== 'et' || !welcome) return;
-    welcome.classList.remove('ag-work-home','ag-chat-welcome','ag-finance-first');
+    welcome.classList.remove('ag-work-home','ag-chat-welcome','ag-finance-first','ag-finance-evolution-home');
     s.view.aside.classList.remove('is-finance-first');
     var reconciliation = s.recommendationKind === 'reconciliation' && window.EtReconciliation;
     s.view.aside.classList.toggle('is-reconciliation-task', !!reconciliation);
@@ -132,15 +132,16 @@
     welcome.classList.remove('is-reconciliation-welcome','is-agent-first');
     if (s.recommendationKind === 'record') { welcome.classList.remove('is-expert-welcome'); renderRecordingWelcome(s); return; }
     var finalExperts = window.EtExperts && EtExperts.isFinal();
+    var tab = tabById(s.tabId);
+    var expertId = window.EtExperts && EtExperts.currentId(tab);
     var items = ET_RECOMMENDATIONS[s.recommendationKind];
     if (!items && !s.recommendationKind && window.EtWorkHome && EtWorkHome.shouldShow(s)) { EtWorkHome.render(welcome,s); return; }
-    var tab = tabById(s.tabId);
-    if (!s.recommendationKind && !s.messages.length && window.EtFinanceSidebar && EtFinanceRibbon.isEligible(tab)) {
+    if (!s.recommendationKind && !s.messages.length && expertId === 'finance' && window.EtFinanceSidebar && EtFinanceRibbon.isEligible(tab)) {
       s.view.aside.classList.add('is-finance-first');
       EtFinanceSidebar.render(welcome, tab);
       return;
     }
-    if (!items && window.EtExperts) { EtExperts.renderWelcome(welcome, s.tabId); return; }
+    if (!items && expertId && expertId !== 'general') { EtExperts.renderWelcome(welcome, s.tabId); return; }
     welcome.classList.remove('is-record-welcome');
     welcome.classList.toggle('is-expert-welcome', !!finalExperts);
     welcome.innerHTML = (window.EtExperts ? EtExperts.welcomeHeader(s.tabId) : '<div class="ag-mascot">' + icon('lingxi_logo_m', 48) + '</div><h3>你的表格助手</h3><p class="ag-welcome-status">正在协助你处理当前表格。</p>') + '<div class="ag-try">需要我帮你做这些工作吗？</div>';
@@ -568,15 +569,31 @@
     return true;
   };
 
-  /* 助手变更只刷新欢迎区，保留输入草稿、历史消息与侧栏开合。 */
+  /* 切换专家时保留输入草稿、历史消息和进行中的任务。 */
   function restoreEtTaskOrder(s,tab) {
     if (s.etTaskOriginalOrder) { tab.doc.etTaskOrder=s.etTaskOriginalOrder.slice(); s.etTaskOriginalOrder=null; }
   }
-  Agent.refreshEtExpert = function (tabId, resetHome) {
+  Agent.refreshEtExpert = function (tabId, expertChanged) {
     var tab = tabById(tabId); if (!tab || tab.type !== 'et') return;
-    var current=Agent.sessions[tabId];if(current&&current.workHomeOpen&&(resetHome||!window.EtWorkHome||!EtWorkHome.eligible(current)))Agent.resumeEtWork(tabId);
-    var s = sessionOf(tab); if (resetHome) { restoreEtTaskOrder(s,tab); s.recommendationKind = ''; if(window.EtReconciliation)EtReconciliation.cancelPicker(); if(window.EtReconciliationDiscovery)EtReconciliationDiscovery.cancel(tabId); }
+    var s = sessionOf(tab);
+    if (s.workHomeOpen && (!window.EtWorkHome || !EtWorkHome.eligible(s))) Agent.resumeEtWork(tabId);
+    if (expertChanged && ET_RECOMMENDATIONS[s.recommendationKind]) {
+      s.recommendationKind = '';
+      s.entryPlaceholder = '';
+    }
     renderEtRecommendations(s);
+    if (s.workHomeOpen && window.EtWorkHome) EtWorkHome.refresh(s);
+    syncInput(s);
+  };
+  Agent.openEtFinanceExpert = function (tabId, prompt) {
+    var tab = tabById(tabId);
+    if (!tab || tab.id !== App.activeId || !EtFinanceRibbon.isEligible(tab)) return;
+    EtExperts.selectExpert(tab, 'finance');
+    if (!Agent.isOpen()) Agent.toggle();
+    var s = sessionOf(tab);
+    if (!s.view || s.processing) return;
+    if (prompt) Agent.fillEtSuggestion(tabId, prompt);
+    else focusInputEnd(s);
   };
   Agent.fillEtSuggestion = function (tabId, text) {
     var tab = tabById(tabId); if (!tab || tab.type !== 'et') return;
@@ -1435,6 +1452,10 @@
      AGENT_SCRIPTS 未命中时继续匹配 LUI_SCRIPTS 文内剧本（文内能跑的指令侧边栏也能跑；
      带 action 的步骤照常经 EditorAPI.apply 真实改文档，坐标由 apply 注入 msg.ctx 或现取光标） */
   function route(type, text, tabId) {
+    if (type === 'et' && EtFinanceRibbon.isEligible(tabById(tabId))) {
+      var workflow = EtFinanceEvolution.prepareWorkflow(text);
+      if (workflow) return workflow;
+    }
     if (type === 'et' && window.EtReconciliationFollowup) {
       var followup = EtReconciliationFollowup.route(tabId,text);
       if (followup) return followup;
@@ -1495,6 +1516,8 @@
     }
     if (script.taskPlan) {
       s.taskProgress = Object.assign(script.progressOnly?s.taskProgress||{}:{},{ stages: script.taskPlan.slice(), current: script.progressOnly?3:-1, finished: script.progressOnly?4:0, expanded: !!(script.progressOnly&&s.taskProgress&&s.taskProgress.expanded), planning: false, waiting:false,complete: false, memoryUpdated:false, memoryTaskKey:script.memoryTaskKey });
+      s.taskProgress.title = script.taskTitle || s.taskProgress.title;
+      s.taskProgress.workflowProposal = !!script.workflowProposal;
       renderTaskProgress(s);
     }
 
@@ -1629,7 +1652,13 @@
     msg.streaming = false;
     s.processing = false;
     if(script.taskPlan&&s.reconciliationFlow)s.reconciliationFlow.status=script.discoveryPlan?'planned':'complete';
-    if(script.taskPlan&&s.taskProgress){s.taskProgress.complete=true;s.taskProgress.waiting=false;s.taskProgress.planning=false;s.taskProgress.finished=script.taskPlan.length;renderTaskProgress(s);}
+    if(script.taskPlan&&s.taskProgress){
+      s.taskProgress.complete=!script.workflowProposal;
+      s.taskProgress.waiting=!!script.workflowProposal;
+      if(script.workflowProposal)s.taskProgress.waitingLabel='等待确认任务范围';
+      s.taskProgress.planning=false;s.taskProgress.finished=script.taskPlan.length;
+      renderTaskProgress(s);
+    }
     s.activeTaskMessage = null;
     updateWorking(s, msg);
     syncInput(s);
