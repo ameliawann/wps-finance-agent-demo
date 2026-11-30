@@ -103,8 +103,11 @@
     if(canvasAssistant){canvasAssistant.innerHTML=portrait(active(),'is-small');canvasAssistant.setAttribute('aria-label','打开灵犀');}
     var group=root.querySelector('.rb-et-assistant');if(!group)return;
     var content=group.querySelector('.rb-group-content');
-    if(mode==='transition'){content.innerHTML=originalContent;group.querySelector('.rb-group-label').textContent='智能助手';}
-    else{var e=active();content.innerHTML='<div class="rb-large-split rb-et-expert-split" role="group" aria-label="'+e.name+'">'+mainButton(e,false)+triggerButton(e,false)+'</div>';group.querySelector('.rb-group-label').textContent='智能助手';}
+    var hasFinanceEntry=window.EtFinanceRibbon&&EtFinanceRibbon.renderWpsAiEntry(group,tab);
+    if(!hasFinanceEntry){
+      if(mode==='transition'){content.innerHTML=originalContent;group.querySelector('.rb-group-label').textContent='智能助手';}
+      else{var e=active();content.innerHTML='<div class="rb-large-split rb-et-expert-split" role="group" aria-label="'+e.name+'">'+mainButton(e,false)+triggerButton(e,false)+'</div>';group.querySelector('.rb-group-label').textContent='智能助手';}
+    }
     root.querySelectorAll('.rb-et-ai button[title], .rb-et-ai-menu button[title]').forEach(function(button){button.removeAttribute('title');});
     root.querySelectorAll('[data-expert-scheme]').forEach(function(btn){var on=btn.getAttribute('data-expert-scheme')===mode;btn.classList.toggle('is-active',on);btn.setAttribute('aria-pressed',String(on));});
   }
@@ -208,6 +211,7 @@
     order.forEach(function(i){var task=tasks[i];if(e.id==='finance'){welcome.appendChild(financeTaskCard(i,function(){if(window.Agent&&Agent.openEtTask)Agent.openEtTask(id,i);}));return;}var button=document.createElement('button');button.type='button';button.className='ag-card ag-capability-card';button.innerHTML='<span class="ag-card-title">'+esc(task.title)+'</span><span class="ag-card-desc">'+esc(task.desc)+'</span>';button.addEventListener('click',function(){if(window.Agent&&Agent.fillEtSuggestion)Agent.fillEtSuggestion(id,task.prompt);});welcome.appendChild(button);});
   }
   window.EtExperts={
+    getAssistantOptions:function(){return experts.map(function(expert){return {id:expert.id,name:expert.name};});},
     isFinal:function(){return mode==='final';},welcomeHeader:welcomeHeader,renderWelcome:renderWelcome,financeTaskCard:financeTaskCard,getFinanceTasks:function(){return financeTasks;},
     mountSidebar:function(aside,doc){var standard=aside.querySelector('.ag-mode');if(standard)normalMode=standard.outerHTML;ensureDocument(doc);renderComposer(aside,doc);},
     init:function(editorRoot,docTab){

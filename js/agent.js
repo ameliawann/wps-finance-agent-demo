@@ -124,7 +124,8 @@
   function renderEtRecommendations(s) {
     var welcome = s.view && s.view.welcomeEl;
     if (s.type !== 'et' || !welcome) return;
-    welcome.classList.remove('ag-work-home','ag-chat-welcome');
+    welcome.classList.remove('ag-work-home','ag-chat-welcome','ag-finance-first');
+    s.view.aside.classList.remove('is-finance-first');
     var reconciliation = s.recommendationKind === 'reconciliation' && window.EtReconciliation;
     s.view.aside.classList.toggle('is-reconciliation-task', !!reconciliation);
     if (reconciliation) { s.view.aside.style.setProperty('--et-task-bottom-gap',(s.etTaskBottomGap || 28)+'px'); EtReconciliation.render(welcome, s.tabId, s.etTaskIndex || 0); return; }
@@ -133,6 +134,12 @@
     var finalExperts = window.EtExperts && EtExperts.isFinal();
     var items = ET_RECOMMENDATIONS[s.recommendationKind];
     if (!items && !s.recommendationKind && window.EtWorkHome && EtWorkHome.shouldShow(s)) { EtWorkHome.render(welcome,s); return; }
+    var tab = tabById(s.tabId);
+    if (!s.recommendationKind && !s.messages.length && window.EtFinanceSidebar && EtFinanceRibbon.isEligible(tab)) {
+      s.view.aside.classList.add('is-finance-first');
+      EtFinanceSidebar.render(welcome, tab);
+      return;
+    }
     if (!items && window.EtExperts) { EtExperts.renderWelcome(welcome, s.tabId); return; }
     welcome.classList.remove('is-record-welcome');
     welcome.classList.toggle('is-expert-welcome', !!finalExperts);
@@ -360,6 +367,7 @@
     view.send.addEventListener('click', function () { trySend(s); });
     if (tab.type === 'et' && window.EtSkills) EtSkills.mount(aside, tab);
     if (tab.type === 'et' && window.EtExperts) EtExperts.mountSidebar(aside, tab);
+    if (window.EtFinanceSidebar) EtFinanceSidebar.mount(aside, tab);
     if (window.EtTaskClarification) EtTaskClarification.render(s);
     if(s.workConversation)Agent.openEtWorkConversation(s.tabId,s.workConversation);
     else if(s.workHomeOpen)Agent.showEtWorkHome(s.tabId);
@@ -368,6 +376,7 @@
   Agent.showEtWorkHome = function(tabId){
     var s=Agent.sessions[tabId];if(!s||!s.view||!window.EtWorkHome||!EtWorkHome.eligible(s))return;
     s.workHomeOpen=true;s.workHomeReturning=true;s.workConversation=null;
+    s.view.aside.classList.remove('is-finance-first');
     if(s.view.archiveEl){s.view.archiveEl.remove();s.view.archiveEl=null;}
     if(!s.view.workHomeEl){s.view.workHomeEl=el('<div class="ag-welcome ag-work-home"></div>');s.view.body.appendChild(s.view.workHomeEl);}
     Array.prototype.forEach.call(s.view.body.children,function(child){child.hidden=child!==s.view.workHomeEl;});
@@ -382,12 +391,14 @@
     if(s.view.archiveEl){s.view.archiveEl.remove();s.view.archiveEl=null;}
     if(s.view.workHomeEl){s.view.workHomeEl.remove();s.view.workHomeEl=null;}
     Array.prototype.forEach.call(s.view.body.children,function(child){child.hidden=false;});
+    if (s.view.welcomeEl) renderEtRecommendations(s);
     renderTaskProgress(s);scrollToEnd(s,true);
     if(window.EtTaskClarification)EtTaskClarification.render(s);
   };
   Agent.openEtWorkConversation = function(tabId,record){
     var s=Agent.sessions[tabId];if(!s||!s.view)return;
     s.workHomeOpen=true;s.workConversation=record;
+    s.view.aside.classList.remove('is-finance-first');
     if(s.view.archiveEl)s.view.archiveEl.remove();
     var history=s.view.archiveEl=el('<div class="ag-msgs"></div>');
     s.view.body.appendChild(history);
@@ -412,7 +423,11 @@
     if (!tab) return;
     var s = sessionOf(tab);
     s.collapsed = !s.collapsed;
-    if (s.view) s.view.aside.classList.toggle('is-collapsed', s.collapsed);
+    if (s.view) {
+      s.view.aside.classList.toggle('is-collapsed', s.collapsed);
+      if (window.EtFinanceRibbon) EtFinanceRibbon.syncSidebar(s.view.aside.parentElement, !s.collapsed);
+      if (!s.collapsed && s.view.aside.classList.contains('is-finance-first')) renderEtRecommendations(s);
+    }
     /* 收起态下的发送（画布发完把侧边栏带出来）在宽度为 0 时滚不动，展开动画结束再补一次 */
     if (!s.collapsed && s.view) setTimeout(function () { scrollToEnd(s, true); }, 260);
     if (window.LUI && LUI.onAgentVisibilityChanged) LUI.onAgentVisibilityChanged(tab, !s.collapsed);
@@ -1304,7 +1319,9 @@
     if (s.view.input.getAttribute('contenteditable') !== String(canEdit)) {
       s.view.input.setAttribute('contenteditable', String(canEdit));
     }
-    s.view.input.setAttribute('data-placeholder', s.processing&&!s.reconciliationFlow ? '正在处理中…' : (s.entryPlaceholder || '请输入任务，交给我来帮你完成'));
+    var placeholder = s.view.aside.classList.contains('is-finance-first')
+      ? '描述你想完成的任务，或直接向我提问' : '请输入任务，交给我来帮你完成';
+    s.view.input.setAttribute('data-placeholder', s.processing&&!s.reconciliationFlow ? '正在处理中…' : (s.entryPlaceholder || placeholder));
     // 画布草稿不点亮侧边栏发送键：侧边栏没输入时它就不是发送入口
     s.view.send.disabled = (s.processing&&!s.reconciliationFlow) || !s.sidebarDraft.trim() || (s.view.input.classList.contains('has-record-skill') && !hasRecordDescription(s));
     paintCanvasDraft(s);
@@ -1321,6 +1338,17 @@
     var text = (s.sidebarDraft || '').trim();
     if(text&&(s.reconciliationFlow||window.EtPayroll&&EtPayroll.isPayroll(tabById(s.tabId)))&&window.EtReconciliationDiscovery&&EtReconciliationDiscovery.handleInput(s.tabId,text)){setInputText(s,'');syncFromInput(s);return;}
     if (!text || s.processing || (s.view.input.classList.contains('has-record-skill') && !hasRecordDescription(s))) return;
+    if (s.view.aside.classList.contains('is-finance-first')) {
+      var suggestedTask = EtFinanceRibbon.recommendations(tabById(s.tabId)).find(function (item) {
+        return typeof item.task === 'number' && item.prompt === text;
+      });
+      if (suggestedTask) {
+        setInputText(s, '');
+        syncFromInput(s);
+        Agent.openEtTask(s.tabId, suggestedTask.task);
+        return;
+      }
+    }
     var ctx = firstChipCtx(s); // 输入框里有选区 chip → 用它的坐标给剧本注入作用范围
     if (window.LUI && LUI.onSidebarSubmit) LUI.onSidebarSubmit(s.tabId);
     s.canvasDraft = null;
@@ -1333,6 +1361,7 @@
     if(s.workHomeOpen)Agent.resumeEtWork(s.tabId);
     if (!s.view || s.view.msgsEl) return;
     if (s.view.welcomeEl) { s.view.welcomeEl.remove(); s.view.welcomeEl = null; }
+    s.view.aside.classList.remove('is-finance-first');
     s.view.msgsEl = el('<div class="ag-msgs"></div>');
     s.view.anchor = el('<div class="ag-anchor"></div>');
     s.view.body.appendChild(s.view.msgsEl);
