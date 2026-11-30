@@ -5,12 +5,32 @@
   var records=[], memories={}, reminders={};
   function element(tag,className,text){var el=document.createElement(tag);if(className)el.className=className;if(text!=null)el.textContent=text;return el;}
   function owner(id){return App.tabs.find(function(tab){return tab.id===id;});}
-  function eligible(s){var tab=owner(s.tabId);if(window.EtPayroll&&EtPayroll.isPayroll(tab))return EtPayroll.homeEligible(s);return s.type==='et'&&window.EtExperts&&EtExperts.isFinal()&&tab&&tab.doc.aiExpertId==='finance';}
+  function evolvedHome(tab){return EtFinanceEvolution.isEnabled()&&EtFinanceRibbon.isEligible(tab);}
+  function eligible(s){var tab=owner(s.tabId);if(window.EtPayroll&&EtPayroll.isPayroll(tab))return EtPayroll.homeEligible(s);return s.type==='et'&&window.EtExperts&&tab&&EtExperts.currentId(tab)==='finance'&&(EtExperts.isFinal()||evolvedHome(tab));}
   function shouldShow(s){if(window.EtPayroll&&EtPayroll.isPayroll(owner(s.tabId)))return EtPayroll.homeShouldShow(s);if(!eligible(s))return false;return !!(s.workHomeReturning||records.length||activeTasks().length);}
   function button(text,action,variant){var el=element('button','kd-button kd-button-'+(variant||'secondary')+' kd-button-m',text);el.type='button';el.addEventListener('click',action);return el;}
   function paragraph(parent,text,className){var p=element('p',className||'ag-work-description',text);parent.appendChild(p);return p;}
   function section(root,title){var el=element('section','ag-work-section');el.appendChild(element('h4','',title));root.appendChild(el);return el;}
-  function activeTasks(){return Object.keys(Agent.sessions).map(function(id){return Agent.sessions[id];}).filter(function(s){return s.type==='et'&&s.taskProgress&&owner(s.tabId)&&!(window.EtPayroll&&EtPayroll.isPayroll(owner(s.tabId)))&&(!s.taskProgress.complete&&(s.processing||s.clarification)||s.reconciliationFlow&&s.reconciliationFlow.status==='planned');});}
+  function activeTasks(){return Object.keys(Agent.sessions).map(function(id){return Agent.sessions[id];}).filter(function(s){return s.type==='et'&&s.taskProgress&&owner(s.tabId)&&!(window.EtPayroll&&EtPayroll.isPayroll(owner(s.tabId)))&&(!s.taskProgress.complete&&(s.processing||s.clarification||s.taskProgress.workflowProposal&&s.taskProgress.waiting)||s.reconciliationFlow&&s.reconciliationFlow.status==='planned');});}
+  function overview(){
+    var latest=records[0];
+    return {
+      metrics:latest&&latest.report.metrics||[],
+      active:activeTasks().map(function(s){
+        var plan=s.taskProgress, stages=plan.stages||[];
+        var proposed=s.reconciliationFlow&&s.reconciliationFlow.status==='planned';
+        return {
+          title:plan.title||'渠道月度对账',
+          stage:proposed?'方案待确认':plan.waiting?(plan.waitingLabel||'等待确认'):stages[plan.current]||'正在整理任务计划',
+          finished:Math.min(plan.finished||0,stages.length), total:stages.length||1,
+          resume:function(){resume(s);}
+        };
+      }),
+      schedules:Object.keys(reminders).filter(function(index){return reminders[index];}).map(function(index){
+        return {title:EtExperts.getFinanceTasks()[Number(index)].title,detail:'下个月提醒',status:'已设置提醒'};
+      })
+    };
+  }
   function resume(s){var tab=owner(s.tabId);if(!tab)return;App.openDoc('et',tab.name);Agent.resumeEtWork(s.tabId);if(!Agent.isOpen())Agent.toggle();}
   function conversation(s){
     return JSON.parse(JSON.stringify(s.messages.map(function(message){
@@ -90,7 +110,11 @@
     });root.appendChild(links);
   }
   function render(root,s){
-    if(window.EtPayroll&&EtPayroll.isPayroll(owner(s.tabId)))return EtPayroll.renderHome(root,s);
+    var tab=owner(s.tabId);
+    if(window.EtPayroll&&EtPayroll.isPayroll(tab))return EtPayroll.renderHome(root,s);
+    var evolved=evolvedHome(tab);
+    s.view.aside.classList.toggle('is-finance-first',evolved);
+    if(evolved){root.className='ag-welcome';EtFinanceSidebar.render(root,tab);return;}
     root.className='ag-welcome is-expert-welcome ag-work-home';root.innerHTML=welcomeHTML();
     var active=activeTasks(),workspace=active.length||records.length?section(root,'我的工作台'):null,current=workspace;
     active.forEach(function(task){
@@ -108,7 +132,7 @@
     recommendations(recommended,{tasks:tasks,labels:['账单核对','差异分析','批量制证','单据入账'],mainIndex:mainIndex,remembered:!!last,description:last?'按上次确认的规则，继续处理新的'+(mainIndex===0?'账单。':'任务。'):tasks[mainIndex].desc,disabled:active.length>0,reminder:reminders[mainIndex],toggleReminder:function(index){return reminders[index]=!reminders[index];},onStart:function(index,repeated){if(repeated&&index===0){startNext(s,{preferences:last.preferences});return;}if(repeated&&window.EtTaskMemory)EtTaskMemory.save(tab,'finance-'+index,tasks[index].title,last.preferences);Agent.startEtHomeTask(s.tabId,index);}});
   }
   function refresh(s){if(s.workHomeOpen&&!s.workConversation&&s.view&&s.view.workHomeEl)render(s.view.workHomeEl,s);}
-  function refreshAll(){Object.keys(Agent.sessions).forEach(function(id){var s=Agent.sessions[id];refresh(s);if(s.view&&s.view.welcomeEl&&s.view.welcomeEl.classList.contains('ag-work-home'))render(s.view.welcomeEl,s);});}
-  window.EtWorkHome={eligible:eligible,shouldShow:shouldShow,render:render,complete:complete,refresh:refresh};
+  function refreshAll(){Object.keys(Agent.sessions).forEach(function(id){var s=Agent.sessions[id];refresh(s);if(s.view&&s.view.welcomeEl&&s.view.welcomeEl.matches('.ag-work-home, .ag-finance-evolution-home'))render(s.view.welcomeEl,s);});}
+  window.EtWorkHome={eligible:eligible,shouldShow:shouldShow,render:render,complete:complete,refresh:refresh,overview:overview};
   window.EtWorkHomeUI={headerHTML:headerHTML,welcomeHTML:welcomeHTML,activeCard:activeCard,resultCard:resultCard,recommendations:recommendations};
 })();

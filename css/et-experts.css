@@ -1,8 +1,8 @@
-/* 助手入口、欢迎区与助手库菜单，共用文档级助手状态。 */
+/* 专家入口、欢迎区与侧边栏专家选择。 */
 .et-experts-scheme { bottom: 80px; }
 .et-expert-avatar { display: inline-block; width: 28px; height: 28px; border-radius: var(--kd-border-radius-middle); background-image: url('../assets/et-experts/avatars.png'); background-size: 300% 200%; background-repeat: no-repeat; flex-shrink: 0; }
 .et-expert-avatar-business { background-position: 0% 0%; }
-.et-expert-avatar-finance { background-position: 50% 0%; }
+.et-expert-avatar-finance { background-image: none; border-radius: 50%; object-fit: cover; }
 .et-expert-avatar-clean { background-position: 100% 0%; }
 .et-expert-avatar-visual { background-position: 0% 100%; }
 .et-expert-avatar-hr { background-position: 50% 100%; }
@@ -55,15 +55,10 @@
   line-height: var(--kd-line-height-base); color: var(--kd-color-text-primary);
 }
 
-/* 同一助手菜单分别锚定Ribbon下部和输入框下部。 */
-.rb-et-ai .rb-et-expert-split { height: 56px; justify-content: space-between; }
-.rb-et-ai .rb-et-expert-split .rb-large-split-main { flex: 1; padding: 0; }
-.rb-et-ai .rb-et-expert-split .rb-large-split-menu { flex: 0 0 auto; }
+/* 专家菜单锚定侧边栏输入区。 */
 .et-experts-menu { position: fixed; z-index: 1100; width: 560px; height: 480px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); display: flex; flex-direction: column; gap: 8px; margin: 0; box-sizing: border-box; }
 .et-experts-menu > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px; }
 .et-experts-menu h3 { margin: 0; font-size: var(--kd-font-size-base); font-weight: var(--kd-font-weight-bold); line-height: var(--kd-line-height-base); color: var(--kd-color-text-primary); }
-.et-experts-menu > header p, .et-experts-menu > footer { margin: 4px 0 0; font-size: var(--kd-font-size-small); color: var(--kd-color-text-secondary); line-height: var(--kd-line-height-small); }
-.et-experts-menu > footer { padding: 4px; margin: 0; }
 .et-experts-menu-body { min-height: 0; flex: 1; display: grid; grid-template-columns: 232px minmax(0,1fr); }
 .et-experts-library { overflow-y: auto; min-width: 0; padding-right: 8px; }
 .et-experts-row { width: 100%; border: none; background: transparent; align-items: center; gap: 8px; text-align: left; white-space: normal; }
@@ -83,10 +78,9 @@
 .et-experts-empty { font-size: var(--kd-font-size-sub-base); color: var(--kd-color-text-secondary); padding: 12px 8px; }
 .et-experts-menu button:focus-visible, .et-expert-composer button:focus-visible { outline: 1px solid var(--kd-color-line-public); outline-offset: -2px; }
 .et-expert-composer { display: flex; margin-left: auto; border: none; border-radius: var(--kd-border-radius-small); overflow: hidden; flex-shrink: 0; }
-.agent-sidebar.has-no-assistant-picker .ag-send { margin-left: auto; }
 .et-expert-composer button { border: none; background: transparent; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; font-family: inherit; color: var(--kd-color-text-primary); cursor: pointer; }
 .et-expert-composer button:hover, .et-expert-composer.is-open .et-expert-composer-menu { background: var(--kd-color-state-hover); }
-.et-expert-composer-menu { height: 28px; font-size: var(--kd-font-size-sub-base); }
+.et-expert-composer-menu { height: 28px; font-size: var(--kd-font-size-sub-base); white-space: nowrap; }
 .et-expert-avatar.is-small { width: 20px; height: 20px; }
 .et-expert-avatar.is-welcome { display: block; width: 56px; height: 56px; margin-bottom: 8px; }
 .ag-welcome.is-expert-welcome { padding-top: 24px; }
