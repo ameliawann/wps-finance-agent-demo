@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>财务工作台</title>
+  <link rel="stylesheet" href="css/finance-workbench.css">
+  <link rel="stylesheet" href="css/finance-workbench-flows.css?v=native-editor">
+  <script src="js/finance-workbench-flows.js?v=native-editor" defer></script>
+  <script src="js/finance-workbench.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#home"><span class="mark" aria-hidden="true"></span>财务工作台</a>
+    <nav aria-label="工作台导航">
+      <a href="#home" data-nav="home"><span data-icon="home"></span>首页</a>
+      <a href="#apps" data-nav="apps"><span data-icon="apps"></span>我的应用</a>
+      <a href="#dashboard" data-nav="dashboard"><span data-icon="chart"></span>仪表盘</a>
+    </nav>
+    <details class="history" open>
+      <summary><span data-icon="clock"></span>对话历史</summary>
+      <div id="history-list"></div>
+    </details>
+    <div class="profile"><span class="avatar">李</span><span><strong>李小财</strong><small>财务部</small></span></div>
+  </aside>
+  <main id="finance-workbench">
+    <section id="home-view" class="view">
+      <header class="hero">
+        <h1>你好，李小财 <span aria-hidden="true">👋</span></h1>
+        <p>你的个人财务生产力空间 · 用 AI 完成任务，沉淀工具，管理工作</p>
+        <div class="hero-art" aria-hidden="true"><div class="art-sheet"><div></div><i></i><i></i><i></i><i></i></div><div class="art-calculator"></div></div>
+      </header>
+      <div class="overview">
+        <div class="left-column">
+          <form class="composer panel" id="composer">
+            <div class="input-line"><span data-icon="sparkles"></span><textarea id="prompt" aria-label="财务工作需求" placeholder="告诉我你想处理的财务工作…" rows="2"></textarea></div>
+            <div class="composer-actions">
+              <button type="button" class="icon-button attach" id="attach" aria-label="选择工作簿"><span data-icon="paperclip"></span></button>
+              <input id="file-input" type="file" accept=".xlsx,.xls,.csv" hidden>
+              <div class="chips" id="quick-prompts"></div>
+              <button type="submit" class="send" aria-label="发起任务"><span data-icon="send"></span></button>
+            </div>
+          </form>
+          <section class="recommendations">
+            <div class="section-heading"><h2>从这些开始</h2><button id="refresh" class="text-button"><span data-icon="refresh"></span>换一批</button></div>
+            <label class="file-row"><span class="file-icon">X</span><span>已打开</span><select id="workbook" aria-label="当前工作簿"></select></label>
+            <div class="recommendation-grid" id="recommendation-grid"></div>
+          </section>
+        </div>
+        <div class="right-column">
+          <section class="panel metrics-panel">
+            <div class="section-heading"><h2>关键指标 <span class="help" title="首页显示你关注的指标">ⓘ</span></h2><a class="text-button accent" href="#dashboard">前往仪表盘 →</a></div>
+            <div class="metric-grid" id="home-metrics"></div>
+          </section>
+          <section class="panel monthly-panel">
+            <div class="section-heading"><h2><span data-icon="calendar"></span>本月工作</h2><div class="progress"><span id="progress-label"></span><progress id="progress" max="5"></progress></div></div>
+            <div id="monthly-tasks"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section class="view" id="apps-view">
+      <div class="panel apps-panel">
+        <div class="section-heading apps-heading">
+          <h2><span class="mark" aria-hidden="true"></span>我的财务应用</h2>
+          <div class="app-filters" id="app-filters" aria-label="筛选应用"></div>
+          <button class="text-button accent" id="templates">模板中心 →</button>
+        </div>
+        <div id="applications" class="app-grid"></div>
+      </div>
+    </section>
+    <section class="view" id="dashboard-view" hidden>
+      <header class="subpage-header"><h1>仪表盘</h1><button class="primary-button" id="dashboard-customize">＋ 自定义指标</button></header>
+      <div class="metric-grid dashboard-metrics" id="dashboard-metrics"></div>
+      <section class="panel dashboard-panel"><h2>近六个月收支趋势</h2><div class="chart-legend"><span>收入</span><span>支出</span></div><div class="dashboard-chart" id="dashboard-chart"></div></section>
+    </section>
+  </main>
+  <section class="conversation-workspace" id="conversation-workspace" aria-label="工作台会话" hidden>
+    <section class="conversation-column">
+      <header class="conversation-heading">
+        <a href="#home" class="text-button">← 首页</a>
+        <h1 id="conversation-title"></h1>
+        <a href="#home" class="text-button" aria-label="返回首页发起新会话">＋ 新会话</a>
+      </header>
+      <div class="conversation-feed" id="conversation-feed" aria-live="polite"></div>
+      <form class="conversation-composer" id="conversation-composer">
+        <label for="follow-up" class="sr-only">继续对话</label>
+        <textarea id="follow-up" placeholder="继续提问或补充业务口径…" rows="2"></textarea>
+        <button class="send" type="submit" aria-label="发送"><span data-icon="send"></span></button>
+      </form>
+    </section>
+    <section class="conversation-document" id="conversation-document" aria-label="当前文件或应用"></section>
+  </section>
+  <section class="application-workspace" id="application-workspace" aria-label="财务应用" hidden></section>
+  <dialog id="workbench-dialog">
+    <form method="dialog" class="dialog-heading"><h2 id="dialog-title"></h2><button aria-label="关闭">×</button></form>
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>

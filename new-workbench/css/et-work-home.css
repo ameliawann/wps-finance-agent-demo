@@ -1,0 +1,44 @@
+/* 回访首页：三个工作模块在窄侧栏内纵向排列。 */
+.ag-body > [hidden] { display: none !important; }
+.ag-welcome.ag-work-home { min-width: 0; padding-top: 24px; }
+.ag-work-greeting { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.ag-work-suggestions { margin-top: 8px; }
+.ag-work-welcome { display: flex; flex-direction: column; gap: 12px; }
+.ag-work-welcome .ag-work-greeting, .ag-work-welcome .ag-work-repeat { margin-bottom: 0; }
+.ag-work-recommended { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ag-work-recommended .ag-work-suggestions { margin-top: 0; }
+.ag-work-home .ag-expert-hero { margin-bottom: 24px; }
+.ag-work-home p { margin: 0; }
+.ag-work-section + .ag-work-section { margin-top: 24px; }
+.ag-work-section h4 { margin: 0 0 8px; font-size: var(--kd-font-size-base); font-weight: var(--kd-font-weight-bold); color: var(--kd-color-text-primary); }
+.ag-work-card { min-width: 0; padding: 12px; background: var(--kd-color-fill-base); border: 1px solid var(--kd-color-line-light); border-radius: var(--kd-border-radius-large); font-size: var(--kd-font-size-sub-base); line-height: var(--kd-line-height-base); }
+.ag-work-card + .ag-work-card { margin-top: 8px; }
+.ag-work-card--active { border-color: var(--kd-color-line-brand); }
+.ag-work-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ag-work-row > strong { min-width: 0; }
+.ag-work-card strong { font-weight: var(--kd-font-weight-bold); }
+.ag-work-home .ag-work-file { margin-top: 4px; overflow-wrap: anywhere; color: var(--kd-color-text-tertiary); font-size: var(--kd-font-size-small); line-height: var(--kd-line-height-base); }
+.ag-work-home .ag-work-description { margin-top: 8px; color: var(--kd-color-text-secondary); }
+.ag-work-caption, .ag-work-empty { color: var(--kd-color-text-secondary); font-size: var(--kd-font-size-small); line-height: var(--kd-line-height-base); }
+.ag-work-home .ag-work-empty { padding: 12px 0; }
+.ag-work-progress { display: block; width: 100%; height: 4px; margin: 12px 0; border: 0; border-radius: var(--kd-border-radius-small); overflow: hidden; appearance: none; }
+.ag-work-progress::-webkit-progress-bar { background: var(--kd-color-fill-regular); }
+.ag-work-progress::-webkit-progress-value { background: var(--kd-color-text-brand); }
+.ag-work-result { display: block; width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
+.ag-work-result:hover { border-color: var(--kd-color-line-public); }
+.ag-work-result .ag-report-metrics { margin-top: 12px; }
+.ag-work-home .ag-finance-task:disabled { opacity: var(--kd-opacity-disabled); cursor: default; }
+.ag-work-card > .kd-button { margin-top: 12px; }
+.ag-work-home button:focus-visible { outline: 2px solid var(--kd-color-line-brand); outline-offset: 2px; }
+
+/* 任务信息紧密分组，与底部操作分开。 */
+.ag-work-repeat { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.ag-work-task-copy { display: flex; flex-direction: column; gap: 4px; }
+.ag-work-task-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ag-work-last-used { margin-left: auto; color: var(--kd-color-text-secondary); font-size: var(--kd-font-size-small); font-weight: var(--kd-font-weight-regular); line-height: var(--kd-line-height-small); }
+.ag-work-repeat-description { color: var(--kd-color-text-secondary); font-size: var(--kd-font-size-small); line-height: var(--kd-line-height-small); }
+.ag-work-task-actions { --kd-color-public-normal: rgba(var(--kd-color-blue-6), 1); --kd-color-public-hover: rgba(var(--kd-color-blue-5), 1); --kd-color-public-pressed: rgba(var(--kd-color-blue-7), 1); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.ag-work-home .ag-work-task--compact { flex-direction: row; align-items: center; min-height: 40px; padding: 8px 12px; border-color: transparent; background: var(--kd-color-fill-base); }
+.ag-work-home .ag-work-task--compact .ag-card-title { font-weight: normal; color: var(--kd-color-text-secondary); }
+.ag-work-home .ag-work-task--compact:hover { background: var(--kd-color-fill-light); }
+.ag-work-home .ag-work-task--compact:hover .ag-card-title { color: var(--kd-color-text-brand); }
