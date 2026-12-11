@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WPS AI 财务工作台</title>
+<script src="js/finance-workbench-tab.js?v=native-document-tab" defer></script>
+<style>
+  #view-finance-workbench{height:calc(100% - 40px);min-height:0;display:flex;overflow:hidden}
+  #view-finance-workbench[hidden]{display:none}
+  #view-finance-workbench iframe{display:block;width:100%;height:100%;min-height:0;flex:1;border:0}
+  html[data-finance-embedded-editor] #view-editor{height:100%}
+  html[data-finance-embedded-editor] #doc-tab-bar,
+  html[data-finance-embedded-editor] .agent-sidebar,
+  html[data-finance-embedded-editor] .skills-demo-switch,
+  html[data-finance-embedded-editor] #btn-lingxi,
+  html[data-finance-embedded-editor] [data-open-finance-ribbon]{display:none!important}
+</style>
 <!-- kd tokens（原样复制，勿改） -->
 <link rel="stylesheet" href="css/tokens.css">
 <style id="reconciliation-kdesign">
@@ -1060,6 +1072,7 @@ img, video, canvas, svg { max-width: 100%; }
 
   <!-- 编辑器视图（editors.js 渲染，四组件共用此容器） -->
   <main id="view-editor" hidden></main>
+  <main id="view-finance-workbench" hidden></main>
 
   <!-- 弹窗挂载点（新建弹窗等） -->
   <div id="modal-root"></div>
@@ -1101,6 +1114,6 @@ img, video, canvas, svg { max-width: 100%; }
   <script src="js/et-experts.js?v=20261130-finance-experts"></script>
   <script src="js/kd-interactions.js?v=20261029-tab-ownership"></script>
   <script src="js/et-payroll.js?v=20261104-workbench-order"></script>
-  <script src="js/app.js?v=20261103-payroll"></script>
+  <script src="js/app.js?v=20261208-native-finance-tab"></script>
 </body>
 </html>

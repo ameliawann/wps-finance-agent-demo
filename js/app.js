@@ -20,15 +20,16 @@
   var barEl = document.getElementById('doc-tab-bar');
   var homeEl = document.getElementById('view-home');
   var editorEl = document.getElementById('view-editor');
+  var financeEl = document.getElementById('view-finance-workbench');
 
   /* ── doc tab 条渲染 ── */
   function renderBar() {
     var tabsHtml = App.tabs.map(function (t) {
       var active = t.id === App.activeId ? ' is-active' : '';
       return '<div class="dtb-tab' + active + '" data-id="' + t.id + '" title="' + t.name + '">' +
-        '<span class="dtb-icon">' + icon(window.FILE_TYPES[t.type].icon, 16) + '</span>' +
+        '<span class="dtb-icon">' + icon(window.FILE_TYPES[t.type === 'finance' ? 'et' : t.type].icon, 16) + '</span>' +
         '<span class="dtb-name">' + t.name + '</span>' +
-        '<span class="dtb-cloud">' + icon('cloud', 16) + '</span>' +
+        (t.type === 'finance' ? '' : '<span class="dtb-cloud">' + icon('cloud', 16) + '</span>') +
         '<span class="dtb-close" data-close="' + t.id + '">' + icon('symbol_cross_two', 12) + '</span>' +
       '</div>';
     }).join('');
@@ -51,19 +52,55 @@
     document.documentElement.removeAttribute('data-brand'); // 回主页移除组件品牌色
     homeEl.hidden = false;
     editorEl.hidden = true;
+    financeEl.hidden = true;
     renderBar();
   }
 
   function showEditor(tab) {
+    if (tab.type === 'finance') {
+      showFinance(tab);
+      return;
+    }
     App.activeId = tab.id;
     document.title = window.EtPayroll&&EtPayroll.isPayroll(tab)?'WPS AI 人力薪酬工作台':'WPS AI 财务工作台';
     // 品牌色选择器挂在 html[data-brand] 上（见 ribbon.css 尾部 rb-brand-overrides）
     document.documentElement.dataset.brand = tab.type;
     homeEl.hidden = true;
     editorEl.hidden = false;
+    financeEl.hidden = true;
     Editors.render(editorEl, tab);
     renderBar();
   }
+
+  function showFinance(tab) {
+    App.activeId = tab.id;
+    document.title = tab.name;
+    homeEl.hidden = true;
+    editorEl.hidden = true;
+    financeEl.hidden = false;
+    if (!financeEl.firstElementChild) {
+      var frame = document.createElement('iframe');
+      var url = new URL('finance-workbench.html', document.baseURI);
+      frame.title = tab.name;
+      frame.getFinanceWorkbook = function (name) {
+        return App.tabs.find(function (item) { return item.type === 'et' && item.name === name; });
+      };
+      if (tab.source) url.searchParams.set('workbook', tab.source.name);
+      frame.src = url.href;
+      financeEl.appendChild(frame);
+    }
+    renderBar();
+  }
+
+  App.openFinanceWorkbench = function () {
+    var tab = App.tabs.find(function (item) { return item.type === 'finance'; });
+    if (!tab) {
+      var source = App.tabs.find(function (item) { return item.id === App.activeId && item.type === 'et'; });
+      tab = { id: 'doc-' + (++App.seq), type: 'finance', name: '财务工作台', source: source };
+      App.tabs.push(tab);
+    }
+    showFinance(tab);
+  };
 
   /* ── tab 操作（供 home.js 调用） ──
      opts.fresh=true → 空白文档（新建）；否则按主页 mock 文件给预置内容（见 Editors.createModel） */
@@ -87,6 +124,7 @@
     var idx = App.tabs.findIndex(function (t) { return t.id === id; });
     if (idx < 0) return;
     var wasActive = App.tabs[idx].id === App.activeId;
+    if (App.tabs[idx].type === 'finance') financeEl.replaceChildren();
     App.tabs.splice(idx, 1);
     if (wasActive) {
       // 切到左侧相邻 tab；没有文档 tab 时回主页
@@ -114,6 +152,14 @@
   });
 
   /* ── 初始化 ── */
+  var embeddedSheet = window.frameElement && window.frameElement.financeEditorTab;
+  if (embeddedSheet && embeddedSheet.type === 'et') {
+    document.documentElement.setAttribute('data-finance-embedded-editor', '');
+    App.tabs.push(embeddedSheet);
+    showEditor(embeddedSheet);
+    return;
+  }
+
   Home.render(homeEl);
   renderBar();
 
